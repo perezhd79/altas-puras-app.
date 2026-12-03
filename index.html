@@ -166,7 +166,7 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h1 class="text-lg font-bold tracking-tight text-white">Dirección de Gestión Escolar ( Altas Puras sc )</h1>
-                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v8.7 Wpp 15 Días</span>
+                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v8.8 Wpp Nivel</span>
                                     <span v-if="isCloudConnected" class="bg-emerald-800/80 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-medium border border-emerald-600 flex items-center gap-1.5" title="Sincronización automática activada">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         Nube Sincronizada
@@ -1638,7 +1638,7 @@
                     const fdText = item.fd ? item.fd : 'S/D';
                     const fechaText = formatDate(item.fechaIngreso);
 
-                    customWhatsAppMessage.value = `Estimado/a ${item.nombre} , nos comunicamos de la Dirección de Gestión Escolar - Sector de Designaciones - Altas Puras con relación a su Legajo adjunto al (FD: ${fdText} / Fecha de ingreso: ${fechaText}) para Nivel Secundario que oportunamente elevaron para su designación. Solicitamos remitir a la brevedad la siguiente documentación faltante: ${documentosFaltantes}. Aguardaremos hasta 15 días hábiles desde la fecha de ingreso del formulario, en caso de no recibir procederemos a devolver su Designación para que adjunten lo solicitado. Muchas gracias.`;
+                    customWhatsAppMessage.value = `Estimado/a ${item.nombre} , nos comunicamos de la Dirección de Gestión Escolar - Sector de Designaciones - Altas Puras con relación a su Legajo adjunto al (FD: ${fdText} / Fecha de ingreso: ${fechaText}) para Nivel Secundario que oportunamente elevaron para su designación. Solicitamos remitir a la brevedad la siguiente documentación faltante: ${documentosFaltantes} para el nivel. Aguardaremos hasta 15 días hábiles desde la fecha de ingreso del formulario, en caso de no recibir procederemos a devolver su Designación para que adjunten lo solicitado. Muchas gracias.`;
                     
                     showWhatsAppModal.value = true;
                 };
