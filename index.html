@@ -166,7 +166,7 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h1 class="text-lg font-bold tracking-tight text-white">Dirección de Gestión Escolar ( Altas Puras sc )</h1>
-                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v8.8 Wpp Nivel</span>
+                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v8.9 Membrete Oficial</span>
                                     <span v-if="isCloudConnected" class="bg-emerald-800/80 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-medium border border-emerald-600 flex items-center gap-1.5" title="Sincronización automática activada">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         Nube Sincronizada
@@ -363,7 +363,7 @@
                                             </span>
                                         </div>
                                         <p class="text-xs text-slate-500 mt-0.5">
-                                            {{ currentView === 'ACTIVOS' ? 'Al archivar expedientes, se marcarán automáticamente como Enviado Sisper: SÍ, se generará su PDF ordenado alfabéticamente y se registrará el reporte.' : 'Selecciona expedientes archivados mediante las casillas para generar un nuevo reporte PDF ordenado alfabéticamente.' }}
+                                            {{ currentView === 'ACTIVOS' ? 'Al archivar expedientes, se marcarán automáticamente como Enviado Sisper: SÍ, se generará su PDF con Membrete Oficial ordenado alfabéticamente y se registrará el reporte.' : 'Selecciona expedientes archivados mediante las casillas para generar un nuevo reporte PDF con Membrete Oficial ordenado alfabéticamente.' }}
                                         </p>
                                     </div>
 
@@ -1798,32 +1798,40 @@
                     return [
                         {
                             table: {
-                                widths: ['auto', '*', 'auto'],
+                                widths: ['auto', 'auto', '*', 'auto'],
                                 body: [
                                     [
                                         {
-                                            width: 34,
+                                            width: 44,
                                             canvas: [
-                                                { type: 'rect', x: 0, y: 0, w: 28, h: 36, r: 4, color: '#007a87' },
-                                                { type: 'rect', x: 4, y: 4, w: 20, h: 9, color: '#ffffff' },
-                                                { type: 'rect', x: 4, y: 14, w: 20, h: 8, color: '#38bdf8' },
-                                                { type: 'rect', x: 4, y: 23, w: 20, h: 9, color: '#ffffff' }
+                                                { type: 'rect', x: 0, y: 0, w: 18, h: 18, r: 4, color: '#007685' },
+                                                { type: 'rect', x: 21, y: 0, w: 18, h: 18, r: 4, color: '#67c3d0' },
+                                                { type: 'rect', x: 0, y: 21, w: 18, h: 18, r: 4, color: '#67c3d0' },
+                                                { type: 'rect', x: 21, y: 21, w: 18, h: 18, r: 4, color: '#007685' }
                                             ],
-                                            margin: [0, 2, 8, 0]
+                                            margin: [0, 1, 6, 0]
+                                        },
+                                        {
+                                            width: 8,
+                                            canvas: [
+                                                { type: 'line', x1: 2, y1: 0, x2: 2, y2: 40, lineWidth: 1.5, lineColor: '#007685' }
+                                            ],
+                                            margin: [0, 0, 6, 0]
                                         },
                                         {
                                             stack: [
-                                                { text: 'Ministerio de', fontSize: 11, color: '#334155', bold: false, lineHeight: 1.05 },
-                                                { text: 'Educación', fontSize: 15, color: '#0f172a', bold: true, lineHeight: 1.05 },
-                                                { text: 'CORRIENTES', fontSize: 9, color: '#007a87', bold: true, characterSpacing: 2.2, margin: [0, 2, 0, 0] }
+                                                { text: 'Ministerio de', fontSize: 12, color: '#1e293b', bold: false, lineHeight: 1.0 },
+                                                { text: 'Educación', fontSize: 16, color: '#0f172a', bold: true, lineHeight: 1.0 },
+                                                { text: 'CORRIENTES', fontSize: 8.5, color: '#007685', bold: true, characterSpacing: 3.0, margin: [0, 3, 0, 0] }
                                             ],
                                             alignment: 'left'
                                         },
                                         {
                                             stack: [
-                                                { text: 'Dirección de Gestión Escolar', fontSize: 12, color: '#0f172a', bold: true },
-                                                { text: 'Salta 731  •  gestionescolar@mec.gob.ar', fontSize: 8.5, color: '#475569', margin: [0, 2, 0, 0] },
-                                                { text: 'Corrientes, Corrientes', fontSize: 8.5, color: '#475569', margin: [0, 1, 0, 0] }
+                                                { text: 'Dirección de Gestión Escolar', fontSize: 13, color: '#0f172a', bold: true },
+                                                { text: 'Salta 731', fontSize: 9, color: '#475569', margin: [0, 2, 0, 0] },
+                                                { text: 'gestionescolar@mec.gob.ar', fontSize: 9, color: '#007685', bold: true, margin: [0, 1, 0, 0] },
+                                                { text: 'Corrientes, Corrientes', fontSize: 8.5, color: '#64748b', margin: [0, 1, 0, 0] }
                                             ],
                                             alignment: 'right'
                                         }
@@ -1843,9 +1851,9 @@
                                             fontSize: 8,
                                             bold: true,
                                             color: '#ffffff',
-                                            fillColor: '#007a87',
+                                            fillColor: '#007685',
                                             alignment: 'center',
-                                            margin: [4, 3, 4, 3]
+                                            margin: [4, 3.5, 4, 3.5]
                                         }
                                     ]
                                 ]
@@ -1896,7 +1904,7 @@
                     const docDefinition = {
                         pageOrientation: 'landscape',
                         pageSize: 'A4',
-                        pageMargins: [20, 25, 20, 25],
+                        pageMargins: [20, 22, 20, 25],
                         watermark: useArchiveWatermark ? { 
                             text: 'ARCHIVO DEFINITIVO', 
                             color: '#94a3b8', 
