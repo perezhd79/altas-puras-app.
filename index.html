@@ -166,7 +166,7 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h1 class="text-lg font-bold tracking-tight text-white">Dirección de Gestión Escolar ( Altas Puras sc )</h1>
-                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v8.9 Membrete Oficial</span>
+                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v9.0 Membrete HD</span>
                                     <span v-if="isCloudConnected" class="bg-emerald-800/80 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-medium border border-emerald-600 flex items-center gap-1.5" title="Sincronización automática activada">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         Nube Sincronizada
@@ -363,7 +363,7 @@
                                             </span>
                                         </div>
                                         <p class="text-xs text-slate-500 mt-0.5">
-                                            {{ currentView === 'ACTIVOS' ? 'Al archivar expedientes, se marcarán automáticamente como Enviado Sisper: SÍ, se generará su PDF con Membrete Oficial ordenado alfabéticamente y se registrará el reporte.' : 'Selecciona expedientes archivados mediante las casillas para generar un nuevo reporte PDF con Membrete Oficial ordenado alfabéticamente.' }}
+                                            {{ currentView === 'ACTIVOS' ? 'Al archivar expedientes, se marcarán automáticamente como Enviado Sisper: SÍ, se generará su PDF completo con Membrete Oficial y se registrará el reporte.' : 'Selecciona expedientes archivados mediante las casillas para generar un nuevo reporte PDF completo con Membrete Oficial.' }}
                                         </p>
                                     </div>
 
@@ -754,12 +754,36 @@
                         <button @click="showExportModal = false" class="text-slate-300 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
                     </div>
                     <div class="p-6 space-y-4">
-                        <p class="text-xs text-slate-600 font-medium">Seleccione el estado de proceso para generar el informe oficial con Membrete Oficial 2026 (ordenado alfabéticamente):</p>
+                        <!-- GESTOR DE MEMBRETE OFICIAL ORIGINAL (PDF / PNG / JPG) -->
+                        <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3" :class="officialLetterheadImage ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-stamp text-base" :class="officialLetterheadImage ? 'text-emerald-600' : 'text-slate-500'"></i>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">
+                                        {{ officialLetterheadImage ? 'Membrete Oficial Original Cargado (300 DPI)' : 'Membrete Oficial 2026 Activo' }}
+                                    </p>
+                                    <p class="text-[10px] text-slate-500">
+                                        {{ officialLetterheadImage ? 'Se incrustará la imagen exacta del archivo membrete 2026 a ancho completo.' : 'Opcional: sube el archivo membrete 2026 (1)_3.pdf para usar el gráfico original escaneado.' }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <label class="cursor-pointer px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold text-[10px] shadow-sm transition inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-upload"></i> {{ officialLetterheadImage ? 'Cambiar' : 'Cargar PDF/Img' }}
+                                    <input type="file" accept=".pdf,image/*" @change="handleLetterheadUpload" class="hidden">
+                                </label>
+                                <button v-if="officialLetterheadImage" @click="clearCustomLetterhead" title="Quitar imagen personalizada" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-200 text-[10px]">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-600 font-medium">Seleccione el estado de proceso para generar el informe oficial con todos los datos de los expedientes (ordenado alfabéticamente):</p>
                         <div class="space-y-3">
                             <div @click="exportPDF('TODOS')" class="p-4 rounded-xl border border-slate-200 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100/50 transition cursor-pointer flex items-center justify-between shadow-sm">
                                 <div>
                                     <h4 class="font-bold text-slate-800 text-xs">1. Informe General Consolidado de Altas</h4>
-                                    <p class="text-[11px] text-slate-500">Listado completo de todos los expedientes procesados.</p>
+                                    <p class="text-[11px] text-slate-500">Listado completo con todos los datos de los expedientes procesados.</p>
                                 </div>
                                 <span class="px-2.5 py-1 bg-slate-200 text-slate-800 font-bold text-[10px] rounded-full">{{ records.length }} reg.</span>
                             </div>
@@ -1042,6 +1066,9 @@
                 const isCloudConnected = ref(false);
                 const currentShareUrl = ref(window.location.href);
 
+                // MEMBRETE OFICIAL (Base64 almacenado localmente si el usuario carga el PDF/PNG original)
+                const officialLetterheadImage = ref(localStorage.getItem('altas_puras_membrete_img') || '');
+
                 const currentView = ref('ACTIVOS'); 
 
                 const toasts = ref([]);
@@ -1224,6 +1251,58 @@
                 if (window.pdfjsLib) {
                     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                 }
+
+                // CONVERSOR DE MEMBRETE OFICIAL (PDF O IMAGEN) A PNG DE ALTA RESOLUCIÓN
+                const handleLetterheadUpload = async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    try {
+                        showToast("Procesando membrete oficial en alta resolución...", "info");
+                        let dataUrl = '';
+                        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                            if (!window.pdfjsLib) throw new Error("PDF.js no disponible");
+                            const arrayBuffer = await file.arrayBuffer();
+                            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                            const page = await pdf.getPage(1);
+                            const viewport = page.getViewport({ scale: 3.0 });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
+                            const ctx = canvas.getContext('2d');
+                            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+
+                            // Recortar automáticamente el área superior que contiene el membrete (primeros 24% de altura)
+                            const cropHeight = Math.round(canvas.height * 0.24);
+                            const cropCanvas = document.createElement('canvas');
+                            cropCanvas.width = canvas.width;
+                            cropCanvas.height = cropHeight;
+                            const cropCtx = cropCanvas.getContext('2d');
+                            cropCtx.fillStyle = '#ffffff';
+                            cropCtx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+                            cropCtx.drawImage(canvas, 0, 0, canvas.width, cropHeight, 0, 0, cropCanvas.width, cropHeight);
+                            dataUrl = cropCanvas.toDataURL('image/png', 1.0);
+                        } else {
+                            dataUrl = await new Promise((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.onload = () => resolve(reader.result);
+                                reader.onerror = reject;
+                                reader.readAsDataURL(file);
+                            });
+                        }
+                        officialLetterheadImage.value = dataUrl;
+                        localStorage.setItem('altas_puras_membrete_img', dataUrl);
+                        showToast("Membrete oficial guardado y activado para todos los reportes PDF", "success");
+                    } catch (err) {
+                        showToast("No se pudo procesar el membrete. Se mantendrá el diseño oficial vectorial.", "warning");
+                    }
+                    e.target.value = '';
+                };
+
+                const clearCustomLetterhead = () => {
+                    officialLetterheadImage.value = '';
+                    localStorage.removeItem('altas_puras_membrete_img');
+                    showToast("Se restableció el membrete vectorial oficial", "info");
+                };
 
                 const loadFromLocalStorage = () => {
                     try {
@@ -1772,6 +1851,8 @@
                         dni: r.dni || '---',
                         fd: r.fd || 'S/D',
                         legajo: r.legajo || 'S/D',
+                        celular: r.celular || '',
+                        urlDigital: r.urlDigital || '',
                         fechaIngreso: r.fechaIngreso || '',
                         fechaTurnoPsicofisico: r.fechaTurnoPsicofisico || '',
                         digitalizado: r.digitalizado || 'NO',
@@ -1795,6 +1876,37 @@
 
                 // MEMBRETE OFICIAL 2026 (ANCHO COMPLETO DE PÁGINA/CONTENIDO)
                 const buildOfficialLetterhead = () => {
+                    if (officialLetterheadImage.value) {
+                        return [
+                            {
+                                image: officialLetterheadImage.value,
+                                width: 802,
+                                alignment: 'center',
+                                margin: [0, 0, 0, 4]
+                            },
+                            {
+                                table: {
+                                    widths: ['*'],
+                                    body: [
+                                        [
+                                            {
+                                                text: 'DEPARTAMENTO DE ALTAS PURAS — DIRECTOR: AGUIRRE JUAN MANUEL',
+                                                fontSize: 8,
+                                                bold: true,
+                                                color: '#ffffff',
+                                                fillColor: '#007685',
+                                                alignment: 'center',
+                                                margin: [4, 3.5, 4, 3.5]
+                                            }
+                                        ]
+                                    ]
+                                },
+                                layout: 'noBorders',
+                                margin: [0, 0, 0, 10]
+                            }
+                        ];
+                    }
+
                     return [
                         {
                             table: {
@@ -1864,7 +1976,7 @@
                     ];
                 };
 
-                // GENERACIÓN DE PDF CON MEMBRETE OFICIAL ANCHO COMPLETO Y ORDENAMIENTO ALFABÉTICO
+                // GENERACIÓN DE PDF CON MEMBRETE OFICIAL, ORDENAMIENTO ALFABÉTICO Y TODOS LOS DATOS DEL EXPEDIENTE
                 const generatePDFDocument = (itemsToExport, reportTitle, filePrefix, useArchiveWatermark = false, saveHistory = true) => {
                     const sortedItems = [...itemsToExport].sort((a, b) =>
                         (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' })
@@ -1872,29 +1984,45 @@
 
                     const tableBody = [
                         [
-                            { text: 'Fecha', style: 'tableHeader' },
+                            { text: 'Ingreso', style: 'tableHeader' },
                             { text: 'Turno Psico.', style: 'tableHeader' },
                             { text: 'Apellido y Nombre', style: 'tableHeader' },
                             { text: 'DNI', style: 'tableHeader' },
                             { text: 'Expediente', style: 'tableHeader' },
                             { text: 'Legajo', style: 'tableHeader' },
+                            { text: 'Celular', style: 'tableHeader' },
                             { text: 'Dig.', style: 'tableHeader' },
                             { text: 'Sisper', style: 'tableHeader' },
+                            { text: 'Min.', style: 'tableHeader' },
+                            { text: 'Doc. Faltante', style: 'tableHeader' },
+                            { text: 'Leg. Digital', style: 'tableHeader' },
                             { text: 'Estado', style: 'tableHeader' }
                         ]
                     ];
 
                     sortedItems.forEach(r => {
+                        const docFaltanteText = (Array.isArray(r.docFaltante) && r.docFaltante.length > 0)
+                            ? r.docFaltante.join(', ')
+                            : 'Completa';
+
+                        const urlCell = r.urlDigital
+                            ? { text: 'Ver enlace', link: r.urlDigital, color: '#0369a1', decoration: 'underline', alignment: 'center' }
+                            : { text: '---', alignment: 'center', color: '#94a3b8' };
+
                         tableBody.push([
-                            formatDate(r.fechaIngreso),
-                            formatDate(r.fechaTurnoPsicofisico),
-                            r.nombre || '---',
-                            r.dni || '---',
-                            r.fd || 'S/D',
-                            r.legajo || 'S/D',
-                            r.digitalizado || 'NO',
-                            r.enviadoSisper || 'NO',
-                            getStatusLabel(r)
+                            { text: formatDate(r.fechaIngreso), alignment: 'center' },
+                            { text: formatDate(r.fechaTurnoPsicofisico), alignment: 'center' },
+                            { text: r.nombre || '---', bold: true },
+                            { text: r.dni || '---', alignment: 'center' },
+                            { text: r.fd || 'S/D', alignment: 'center' },
+                            { text: r.legajo || 'S/D', alignment: 'center' },
+                            { text: r.celular || '---', alignment: 'center' },
+                            { text: r.digitalizado || 'NO', alignment: 'center' },
+                            { text: r.enviadoSisper || 'NO', alignment: 'center' },
+                            { text: r.enviadoMinisterio || 'NO', alignment: 'center' },
+                            { text: docFaltanteText, fontSize: 6.5 },
+                            urlCell,
+                            { text: getStatusLabel(r), alignment: 'center', bold: true }
                         ]);
                     });
 
@@ -1918,19 +2046,23 @@
                             { text: `Fecha de Emisión: ${fechaEmj} | Total de Registros: ${sortedItems.length} | Ordenado Alfabéticamente`, style: 'metaText' },
                             {
                                 style: 'tableExample',
-                                table: { headerRows: 1, widths: ['auto', 'auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'], body: tableBody },
+                                table: {
+                                    headerRows: 1,
+                                    widths: ['auto', 'auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 110, 'auto', 'auto'],
+                                    body: tableBody
+                                },
                                 layout: {
                                     fillColor: function (rowIndex, node, columnIndex) { 
                                         if (rowIndex === 0) return '#334155'; 
-                                        const estadoText = node.table.body[rowIndex][8] ? node.table.body[rowIndex][8].text : '';
+                                        const estadoText = node.table.body[rowIndex][12] ? node.table.body[rowIndex][12].text : '';
                                         if (estadoText === 'Finalizado') return '#ecfdf5'; 
                                         return (rowIndex % 2 === 0) ? '#f8fafc' : null; 
                                     },
                                     hLineWidth: function () { return 0.5; },
                                     vLineWidth: function () { return 0; },
                                     hLineColor: function () { return '#cbd5e1'; },
-                                    paddingLeft: function() { return 6; }, paddingRight: function() { return 6; },
-                                    paddingTop: function() { return 5; }, paddingBottom: function() { return 5; }
+                                    paddingLeft: function() { return 4; }, paddingRight: function() { return 4; },
+                                    paddingTop: function() { return 4; }, paddingBottom: function() { return 4; }
                                 }
                             }
                         ],
@@ -1938,9 +2070,9 @@
                             reportTitle: { fontSize: 12, bold: true, color: '#1e293b', margin: [0, 4, 0, 2] },
                             metaText: { fontSize: 9, color: '#64748b', margin: [0, 0, 0, 10] },
                             tableExample: { margin: [0, 4, 0, 15] },
-                            tableHeader: { bold: true, fontSize: 9, color: 'white', alignment: 'center' }
+                            tableHeader: { bold: true, fontSize: 7.5, color: 'white', alignment: 'center' }
                         },
-                        defaultStyle: { fontSize: 8, color: '#334155' }
+                        defaultStyle: { fontSize: 7, color: '#334155' }
                     };
 
                     if (saveHistory) {
@@ -1956,21 +2088,23 @@
                         return;
                     }
                     const itemsHydrated = report.items.map(item => {
-                        if (item.fechaIngreso !== undefined || item.legajo !== undefined) {
+                        const liveMatch = records.value.find(r => (item.id && r.id === item.id) || (item.dni && r.dni === item.dni) || (item.nombre && r.nombre === item.nombre));
+                        if (item.celular !== undefined || item.urlDigital !== undefined) {
                             return item;
                         }
-                        const liveMatch = records.value.find(r => (item.dni && r.dni === item.dni) || (item.nombre && r.nombre === item.nombre));
                         return liveMatch ? { ...liveMatch } : {
                             nombre: item.nombre || '---',
                             dni: item.dni || '---',
                             fd: item.fd || 'S/D',
-                            legajo: 'S/D',
-                            fechaIngreso: '',
-                            fechaTurnoPsicofisico: '',
-                            digitalizado: 'SI',
-                            enviadoSisper: 'SI',
-                            enviadoMinisterio: 'SI',
-                            docFaltante: []
+                            legajo: item.legajo || 'S/D',
+                            celular: '',
+                            urlDigital: '',
+                            fechaIngreso: item.fechaIngreso || '',
+                            fechaTurnoPsicofisico: item.fechaTurnoPsicofisico || '',
+                            digitalizado: item.digitalizado || 'SI',
+                            enviadoSisper: item.enviadoSisper || 'SI',
+                            enviadoMinisterio: item.enviadoMinisterio || 'SI',
+                            docFaltante: Array.isArray(item.docFaltante) ? item.docFaltante : []
                         };
                     });
                     const isArchive = report.titulo.toUpperCase().includes('ARCHIVO') || report.titulo.toUpperCase().includes('FINALIZADOS');
@@ -2207,12 +2341,13 @@
                 };
 
                 const exportCSV = () => {
-                    let csv = 'ID,Nombre,DNI,FD,Legajo,TurnoPsicofisico,FechaIngreso,DiasGestion,Digitalizado,EnviadoSisper,EnviadoMinisterio,Celular,UrlDigital\n';
+                    let csv = 'ID,Nombre,DNI,FD,Legajo,TurnoPsicofisico,FechaIngreso,DiasGestion,Digitalizado,EnviadoSisper,EnviadoMinisterio,Celular,DocFaltante,UrlDigital\n';
                     const sortedCsvRecords = [...records.value].sort((a, b) =>
                         (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' })
                     );
                     sortedCsvRecords.forEach(r => {
-                        csv += `"${r.id}","${r.nombre}","${r.dni}","${r.fd}","${r.legajo}","${r.fechaTurnoPsicofisico || ''}","${r.fechaIngreso || ''}","${getDaysInProcess(r)}","${r.digitalizado}","${r.enviadoSisper || 'NO'}","${r.enviadoMinisterio}","${r.celular}","${r.urlDigital || ''}"\n`;
+                        const faltantes = Array.isArray(r.docFaltante) && r.docFaltante.length > 0 ? r.docFaltante.join(' | ') : 'Completa';
+                        csv += `"${r.id}","${r.nombre}","${r.dni}","${r.fd}","${r.legajo}","${r.fechaTurnoPsicofisico || ''}","${r.fechaIngreso || ''}","${getDaysInProcess(r)}","${r.digitalizado}","${r.enviadoSisper || 'NO'}","${r.enviadoMinisterio}","${r.celular}","${faltantes}","${r.urlDigital || ''}"\n`;
                     });
                     
                     captureReportSnapshot("Exportación Base de Datos Completa CSV", sortedCsvRecords, 'CSV');
@@ -2276,6 +2411,7 @@
 
                 return {
                     records, isCloudConnected, currentShareUrl, toasts, removeToast,
+                    officialLetterheadImage, handleLetterheadUpload, clearCustomLetterhead,
                     availableDocOptions, searchQuery, filterAño, filterMes, filterSisper,
                     filterDigitalizado, filterDocFaltante, filterSLA, showOnlyCritical,
                     
