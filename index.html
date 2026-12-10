@@ -166,7 +166,7 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h1 class="text-lg font-bold tracking-tight text-white">Dirección de Gestión Escolar ( Altas Puras sc )</h1>
-                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v9.0 Membrete HD</span>
+                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v9.2 Formato Oficial</span>
                                     <span v-if="isCloudConnected" class="bg-emerald-800/80 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-medium border border-emerald-600 flex items-center gap-1.5" title="Sincronización automática activada">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         Nube Sincronizada
@@ -363,7 +363,7 @@
                                             </span>
                                         </div>
                                         <p class="text-xs text-slate-500 mt-0.5">
-                                            {{ currentView === 'ACTIVOS' ? 'Al archivar expedientes, se marcarán automáticamente como Enviado Sisper: SÍ, se generará su PDF completo con Membrete Oficial y se registrará el reporte.' : 'Selecciona expedientes archivados mediante las casillas para generar un nuevo reporte PDF completo con Membrete Oficial.' }}
+                                            {{ currentView === 'ACTIVOS' ? 'Al archivar expedientes, se marcarán automáticamente como Enviado Sisper: SÍ, se generará su PDF oficial con firmas y se registrará el reporte.' : 'Selecciona expedientes archivados mediante las casillas para generar un nuevo reporte PDF oficial con firmas.' }}
                                         </p>
                                     </div>
 
@@ -760,16 +760,16 @@
                                 <i class="fa-solid fa-stamp text-base" :class="officialLetterheadImage ? 'text-emerald-600' : 'text-slate-500'"></i>
                                 <div>
                                     <p class="text-xs font-bold text-slate-800">
-                                        {{ officialLetterheadImage ? 'Membrete Oficial Original Cargado (300 DPI)' : 'Membrete Oficial 2026 Activo' }}
+                                        {{ officialLetterheadImage ? 'Encabezado en Imagen Cargado (300 DPI)' : 'Encabezado Oficial Activo (Alineado a Ancho Completo)' }}
                                     </p>
                                     <p class="text-[10px] text-slate-500">
-                                        {{ officialLetterheadImage ? 'Se incrustará la imagen exacta del archivo membrete 2026 a ancho completo.' : 'Opcional: sube el archivo membrete 2026 (1)_3.pdf para usar el gráfico original escaneado.' }}
+                                        {{ officialLetterheadImage ? 'Se incrustará la imagen exacta cargada a ancho completo.' : 'Opcional: sube una imagen PNG/JPG del encabezado si deseas reemplazar el gráfico vectorial.' }}
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <label class="cursor-pointer px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold text-[10px] shadow-sm transition inline-flex items-center gap-1">
-                                    <i class="fa-solid fa-upload"></i> {{ officialLetterheadImage ? 'Cambiar' : 'Cargar PDF/Img' }}
+                                    <i class="fa-solid fa-upload"></i> {{ officialLetterheadImage ? 'Cambiar' : 'Cargar Img/PDF' }}
                                     <input type="file" accept=".pdf,image/*" @change="handleLetterheadUpload" class="hidden">
                                 </label>
                                 <button v-if="officialLetterheadImage" @click="clearCustomLetterhead" title="Quitar imagen personalizada" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-200 text-[10px]">
@@ -778,12 +778,12 @@
                             </div>
                         </div>
 
-                        <p class="text-xs text-slate-600 font-medium">Seleccione el estado de proceso para generar el informe oficial con todos los datos de los expedientes (ordenado alfabéticamente):</p>
+                        <p class="text-xs text-slate-600 font-medium">Seleccione el estado de proceso para generar el informe oficial con formato idéntico a PARTE 2-26 (ordenado alfabéticamente):</p>
                         <div class="space-y-3">
                             <div @click="exportPDF('TODOS')" class="p-4 rounded-xl border border-slate-200 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100/50 transition cursor-pointer flex items-center justify-between shadow-sm">
                                 <div>
                                     <h4 class="font-bold text-slate-800 text-xs">1. Informe General Consolidado de Altas</h4>
-                                    <p class="text-[11px] text-slate-500">Listado completo con todos los datos de los expedientes procesados.</p>
+                                    <p class="text-[11px] text-slate-500">Listado completo de todos los expedientes procesados.</p>
                                 </div>
                                 <span class="px-2.5 py-1 bg-slate-200 text-slate-800 font-bold text-[10px] rounded-full">{{ records.length }} reg.</span>
                             </div>
@@ -1271,7 +1271,6 @@
                             const ctx = canvas.getContext('2d');
                             await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
-                            // Recortar automáticamente el área superior que contiene el membrete (primeros 24% de altura)
                             const cropHeight = Math.round(canvas.height * 0.24);
                             const cropCanvas = document.createElement('canvas');
                             cropCanvas.width = canvas.width;
@@ -1291,9 +1290,9 @@
                         }
                         officialLetterheadImage.value = dataUrl;
                         localStorage.setItem('altas_puras_membrete_img', dataUrl);
-                        showToast("Membrete oficial guardado y activado para todos los reportes PDF", "success");
+                        showToast("Encabezado guardado y activado para todos los reportes PDF", "success");
                     } catch (err) {
-                        showToast("No se pudo procesar el membrete. Se mantendrá el diseño oficial vectorial.", "warning");
+                        showToast("No se pudo procesar el archivo. Se mantendrá el diseño oficial.", "warning");
                     }
                     e.target.value = '';
                 };
@@ -1301,7 +1300,7 @@
                 const clearCustomLetterhead = () => {
                     officialLetterheadImage.value = '';
                     localStorage.removeItem('altas_puras_membrete_img');
-                    showToast("Se restableció el membrete vectorial oficial", "info");
+                    showToast("Se restableció el encabezado oficial integrado", "info");
                 };
 
                 const loadFromLocalStorage = () => {
@@ -1874,7 +1873,7 @@
                     saveReportes();
                 };
 
-                // MEMBRETE OFICIAL 2026 (ANCHO COMPLETO DE PÁGINA/CONTENIDO)
+                // ENCABEZADO OFICIAL DE ANCHO COMPLETO (IDÉNTICO A PARTE 2-26.pdf / image_8357c4.png)
                 const buildOfficialLetterhead = () => {
                     if (officialLetterheadImage.value) {
                         return [
@@ -1882,27 +1881,7 @@
                                 image: officialLetterheadImage.value,
                                 width: 802,
                                 alignment: 'center',
-                                margin: [0, 0, 0, 4]
-                            },
-                            {
-                                table: {
-                                    widths: ['*'],
-                                    body: [
-                                        [
-                                            {
-                                                text: 'DEPARTAMENTO DE ALTAS PURAS — DIRECTOR: AGUIRRE JUAN MANUEL',
-                                                fontSize: 8,
-                                                bold: true,
-                                                color: '#ffffff',
-                                                fillColor: '#007685',
-                                                alignment: 'center',
-                                                margin: [4, 3.5, 4, 3.5]
-                                            }
-                                        ]
-                                    ]
-                                },
-                                layout: 'noBorders',
-                                margin: [0, 0, 0, 10]
+                                margin: [0, 0, 0, 8]
                             }
                         ];
                     }
@@ -1910,73 +1889,85 @@
                     return [
                         {
                             table: {
-                                widths: ['auto', 'auto', '*', 'auto'],
+                                widths: [230, '*', 210],
                                 body: [
                                     [
                                         {
-                                            width: 44,
-                                            canvas: [
-                                                { type: 'rect', x: 0, y: 0, w: 18, h: 18, r: 4, color: '#007685' },
-                                                { type: 'rect', x: 21, y: 0, w: 18, h: 18, r: 4, color: '#67c3d0' },
-                                                { type: 'rect', x: 0, y: 21, w: 18, h: 18, r: 4, color: '#67c3d0' },
-                                                { type: 'rect', x: 21, y: 21, w: 18, h: 18, r: 4, color: '#007685' }
+                                            columns: [
+                                                {
+                                                    width: 36,
+                                                    canvas: [
+                                                        { type: 'ellipse', x: 16, y: 20, r1: 12, r2: 18, lineWidth: 2, lineColor: '#3b82f6', color: '#f8fafc' },
+                                                        { type: 'rect', x: 7, y: 12, w: 18, h: 6, color: '#2563eb' },
+                                                        { type: 'rect', x: 7, y: 18, w: 18, h: 6, color: '#ffffff' },
+                                                        { type: 'rect', x: 7, y: 24, w: 18, h: 6, color: '#2563eb' },
+                                                        { type: 'rect', x: 14, y: 6, w: 4, h: 24, color: '#92400e' },
+                                                        { type: 'ellipse', x: 16, y: 7, r1: 6, r2: 4, color: '#dc2626' },
+                                                        { type: 'line', x1: 4, y1: 34, x2: 28, y2: 22, lineWidth: 2, lineColor: '#16a34a' },
+                                                        { type: 'line', x1: 28, y1: 34, x2: 4, y2: 22, lineWidth: 2, lineColor: '#16a34a' }
+                                                    ],
+                                                    margin: [0, 0, 6, 0]
+                                                },
+                                                {
+                                                    width: '*',
+                                                    stack: [
+                                                        { text: 'Ministerio de', fontSize: 10.5, color: '#334155', lineHeight: 1.05 },
+                                                        { text: 'Educación', fontSize: 12.5, color: '#1e293b', bold: true, lineHeight: 1.05 },
+                                                        { text: 'CORRIENTES', fontSize: 10.5, color: '#0f172a', bold: true, margin: [0, 1, 0, 0] }
+                                                    ]
+                                                }
                                             ],
-                                            margin: [0, 1, 6, 0]
-                                        },
-                                        {
-                                            width: 8,
-                                            canvas: [
-                                                { type: 'line', x1: 2, y1: 0, x2: 2, y2: 40, lineWidth: 1.5, lineColor: '#007685' }
-                                            ],
-                                            margin: [0, 0, 6, 0]
+                                            margin: [0, 4, 0, 0]
                                         },
                                         {
                                             stack: [
-                                                { text: 'Ministerio de', fontSize: 12, color: '#1e293b', bold: false, lineHeight: 1.0 },
-                                                { text: 'Educación', fontSize: 16, color: '#0f172a', bold: true, lineHeight: 1.0 },
-                                                { text: 'CORRIENTES', fontSize: 8.5, color: '#007685', bold: true, characterSpacing: 3.0, margin: [0, 3, 0, 0] }
+                                                { text: 'Dirección de', fontSize: 11.5, color: '#64748b', lineHeight: 1.1 },
+                                                { text: 'Gestión Escolar', fontSize: 12, color: '#475569', bold: true, lineHeight: 1.1 }
                                             ],
-                                            alignment: 'left'
+                                            alignment: 'left',
+                                            margin: [20, 8, 0, 0]
                                         },
                                         {
-                                            stack: [
-                                                { text: 'Dirección de Gestión Escolar', fontSize: 13, color: '#0f172a', bold: true },
-                                                { text: 'Salta 731', fontSize: 9, color: '#475569', margin: [0, 2, 0, 0] },
-                                                { text: 'gestionescolar@mec.gob.ar', fontSize: 9, color: '#007685', bold: true, margin: [0, 1, 0, 0] },
-                                                { text: 'Corrientes, Corrientes', fontSize: 8.5, color: '#64748b', margin: [0, 1, 0, 0] }
+                                            columns: [
+                                                {
+                                                    width: 68,
+                                                    height: 44,
+                                                    canvas: [
+                                                        { type: 'rect', x: 0, y: 0, w: 68, h: 44, color: '#ef8f7a' },
+                                                        { type: 'circle', x: 56, y: 12, r: 6, color: '#f6a796' }
+                                                    ]
+                                                },
+                                                {
+                                                    width: 68,
+                                                    height: 44,
+                                                    canvas: [
+                                                        { type: 'rect', x: 0, y: 0, w: 68, h: 44, color: '#f8dc75' },
+                                                        { type: 'ellipse', x: 24, y: 14, r1: 12, r2: 6, color: '#fce89c' },
+                                                        { type: 'ellipse', x: 44, y: 30, r1: 12, r2: 6, color: '#fce89c' }
+                                                    ]
+                                                },
+                                                {
+                                                    width: 68,
+                                                    height: 44,
+                                                    canvas: [
+                                                        { type: 'rect', x: 0, y: 0, w: 68, h: 44, color: '#b8cce4' },
+                                                        { type: 'polygon', points: [{ x: 34, y: 8 }, { x: 40, y: 16 }, { x: 48, y: 22 }, { x: 40, y: 28 }, { x: 34, y: 36 }, { x: 28, y: 28 }, { x: 20, y: 22 }, { x: 28, y: 16 }], color: '#dbe7f5' }
+                                                    ]
+                                                }
                                             ],
+                                            columnGap: 2,
                                             alignment: 'right'
                                         }
                                     ]
                                 ]
                             },
                             layout: 'noBorders',
-                            margin: [0, 0, 0, 6]
-                        },
-                        {
-                            table: {
-                                widths: ['*'],
-                                body: [
-                                    [
-                                        {
-                                            text: 'DEPARTAMENTO DE ALTAS PURAS — DIRECTOR: AGUIRRE JUAN MANUEL',
-                                            fontSize: 8,
-                                            bold: true,
-                                            color: '#ffffff',
-                                            fillColor: '#007685',
-                                            alignment: 'center',
-                                            margin: [4, 3.5, 4, 3.5]
-                                        }
-                                    ]
-                                ]
-                            },
-                            layout: 'noBorders',
-                            margin: [0, 0, 0, 10]
+                            margin: [0, 0, 0, 8]
                         }
                     ];
                 };
 
-                // GENERACIÓN DE PDF CON MEMBRETE OFICIAL, ORDENAMIENTO ALFABÉTICO Y TODOS LOS DATOS DEL EXPEDIENTE
+                // GENERACIÓN DE PDF CON DISEÑO IDÉNTICO A PARTE 2-26.pdf
                 const generatePDFDocument = (itemsToExport, reportTitle, filePrefix, useArchiveWatermark = false, saveHistory = true) => {
                     const sortedItems = [...itemsToExport].sort((a, b) =>
                         (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' })
@@ -1984,45 +1975,29 @@
 
                     const tableBody = [
                         [
-                            { text: 'Ingreso', style: 'tableHeader' },
+                            { text: 'Fecha', style: 'tableHeader' },
                             { text: 'Turno Psico.', style: 'tableHeader' },
                             { text: 'Apellido y Nombre', style: 'tableHeader' },
                             { text: 'DNI', style: 'tableHeader' },
                             { text: 'Expediente', style: 'tableHeader' },
                             { text: 'Legajo', style: 'tableHeader' },
-                            { text: 'Celular', style: 'tableHeader' },
                             { text: 'Dig.', style: 'tableHeader' },
                             { text: 'Sisper', style: 'tableHeader' },
-                            { text: 'Min.', style: 'tableHeader' },
-                            { text: 'Doc. Faltante', style: 'tableHeader' },
-                            { text: 'Leg. Digital', style: 'tableHeader' },
                             { text: 'Estado', style: 'tableHeader' }
                         ]
                     ];
 
                     sortedItems.forEach(r => {
-                        const docFaltanteText = (Array.isArray(r.docFaltante) && r.docFaltante.length > 0)
-                            ? r.docFaltante.join(', ')
-                            : 'Completa';
-
-                        const urlCell = r.urlDigital
-                            ? { text: 'Ver enlace', link: r.urlDigital, color: '#0369a1', decoration: 'underline', alignment: 'center' }
-                            : { text: '---', alignment: 'center', color: '#94a3b8' };
-
                         tableBody.push([
                             { text: formatDate(r.fechaIngreso), alignment: 'center' },
                             { text: formatDate(r.fechaTurnoPsicofisico), alignment: 'center' },
-                            { text: r.nombre || '---', bold: true },
+                            { text: r.nombre || '---', alignment: 'left' },
                             { text: r.dni || '---', alignment: 'center' },
                             { text: r.fd || 'S/D', alignment: 'center' },
-                            { text: r.legajo || 'S/D', alignment: 'center' },
-                            { text: r.celular || '---', alignment: 'center' },
+                            { text: r.legajo || 'NO ALTA PURA', alignment: 'center' },
                             { text: r.digitalizado || 'NO', alignment: 'center' },
                             { text: r.enviadoSisper || 'NO', alignment: 'center' },
-                            { text: r.enviadoMinisterio || 'NO', alignment: 'center' },
-                            { text: docFaltanteText, fontSize: 6.5 },
-                            urlCell,
-                            { text: getStatusLabel(r), alignment: 'center', bold: true }
+                            { text: getStatusLabel(r), alignment: 'center' }
                         ]);
                     });
 
@@ -2032,7 +2007,22 @@
                     const docDefinition = {
                         pageOrientation: 'landscape',
                         pageSize: 'A4',
-                        pageMargins: [20, 22, 20, 25],
+                        pageMargins: [20, 74, 20, 42],
+                        header: function () {
+                            return {
+                                margin: [20, 14, 20, 0],
+                                stack: buildOfficialLetterhead()
+                            };
+                        },
+                        footer: function (currentPage, pageCount) {
+                            return {
+                                margin: [20, 4, 20, 0],
+                                columns: [
+                                    { text: 'Salta 731  •  Corrientes, Corrientes  •  gestionescolar@mec.gob.ar', fontSize: 7.5, color: '#64748b', alignment: 'left' },
+                                    { text: `Página ${currentPage} de ${pageCount}`, fontSize: 7.5, color: '#64748b', alignment: 'right' }
+                                ]
+                            };
+                        },
                         watermark: useArchiveWatermark ? { 
                             text: 'ARCHIVO DEFINITIVO', 
                             color: '#94a3b8', 
@@ -2041,38 +2031,70 @@
                             italics: false 
                         } : null,
                         content: [
-                            ...buildOfficialLetterhead(),
+                            { text: 'DIRECCIÓN DE GESTIÓN ESCOLAR', style: 'mainHeader', alignment: 'center' },
+                            { text: 'Departamento de Altas Puras - Director: Aguirre Juan Manuel', style: 'subHeader', alignment: 'center' },
+                            { canvas: [{ type: 'line', x1: 0, y1: 4, x2: 802, y2: 4, lineWidth: 1.5, lineColor: '#334155' }] },
                             { text: reportTitle, style: 'reportTitle' },
                             { text: `Fecha de Emisión: ${fechaEmj} | Total de Registros: ${sortedItems.length} | Ordenado Alfabéticamente`, style: 'metaText' },
                             {
                                 style: 'tableExample',
                                 table: {
                                     headerRows: 1,
-                                    widths: ['auto', 'auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 110, 'auto', 'auto'],
+                                    widths: ['auto', 'auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
                                     body: tableBody
                                 },
                                 layout: {
                                     fillColor: function (rowIndex, node, columnIndex) { 
                                         if (rowIndex === 0) return '#334155'; 
-                                        const estadoText = node.table.body[rowIndex][12] ? node.table.body[rowIndex][12].text : '';
+                                        const estadoText = node.table.body[rowIndex][8] ? node.table.body[rowIndex][8].text : '';
                                         if (estadoText === 'Finalizado') return '#ecfdf5'; 
                                         return (rowIndex % 2 === 0) ? '#f8fafc' : null; 
                                     },
                                     hLineWidth: function () { return 0.5; },
                                     vLineWidth: function () { return 0; },
                                     hLineColor: function () { return '#cbd5e1'; },
-                                    paddingLeft: function() { return 4; }, paddingRight: function() { return 4; },
-                                    paddingTop: function() { return 4; }, paddingBottom: function() { return 4; }
+                                    paddingLeft: function() { return 6; }, paddingRight: function() { return 6; },
+                                    paddingTop: function() { return 5; }, paddingBottom: function() { return 5; }
                                 }
+                            },
+                            {
+                                unbreakable: true,
+                                margin: [0, 28, 0, 0],
+                                table: {
+                                    widths: ['*', 60, '*'],
+                                    body: [
+                                        [
+                                            {
+                                                stack: [
+                                                    { canvas: [{ type: 'line', x1: 60, y1: 0, x2: 290, y2: 0, lineWidth: 0.8, lineColor: '#334155' }] },
+                                                    { text: 'Firma Director', fontSize: 8.5, bold: true, color: '#1e293b', alignment: 'center', margin: [0, 4, 0, 0] },
+                                                    { text: 'Sello y Aclaración', fontSize: 7.5, color: '#64748b', alignment: 'center', margin: [0, 1, 0, 0] }
+                                                ]
+                                            },
+                                            { text: '' },
+                                            {
+                                                stack: [
+                                                    { canvas: [{ type: 'line', x1: 60, y1: 0, x2: 290, y2: 0, lineWidth: 0.8, lineColor: '#334155' }] },
+                                                    { text: 'Firma Recepción, Aclaración y Fecha', fontSize: 8.5, bold: true, color: '#1e293b', alignment: 'center', margin: [0, 4, 0, 0] },
+                                                    { text: 'Aclaración: ....................................................', fontSize: 7.5, color: '#475569', alignment: 'center', margin: [0, 3, 0, 0] },
+                                                    { text: 'Fecha: ........ / ........ / 2026', fontSize: 7.5, color: '#475569', alignment: 'center', margin: [0, 2, 0, 0] }
+                                                ]
+                                            }
+                                        ]
+                                    ]
+                                },
+                                layout: 'noBorders'
                             }
                         ],
                         styles: {
-                            reportTitle: { fontSize: 12, bold: true, color: '#1e293b', margin: [0, 4, 0, 2] },
-                            metaText: { fontSize: 9, color: '#64748b', margin: [0, 0, 0, 10] },
-                            tableExample: { margin: [0, 4, 0, 15] },
-                            tableHeader: { bold: true, fontSize: 7.5, color: 'white', alignment: 'center' }
+                            mainHeader: { fontSize: 15, bold: true, color: '#0f172a' },
+                            subHeader: { fontSize: 9.5, bold: true, color: '#475569', margin: [0, 2, 0, 6] },
+                            reportTitle: { fontSize: 11.5, bold: true, color: '#1e293b', margin: [0, 10, 0, 2] },
+                            metaText: { fontSize: 8.5, color: '#64748b', margin: [0, 0, 0, 10] },
+                            tableExample: { margin: [0, 4, 0, 12] },
+                            tableHeader: { bold: true, fontSize: 8.5, color: 'white', alignment: 'center' }
                         },
-                        defaultStyle: { fontSize: 7, color: '#334155' }
+                        defaultStyle: { fontSize: 8, color: '#334155' }
                     };
 
                     if (saveHistory) {
@@ -2096,7 +2118,7 @@
                             nombre: item.nombre || '---',
                             dni: item.dni || '---',
                             fd: item.fd || 'S/D',
-                            legajo: item.legajo || 'S/D',
+                            legajo: item.legajo || 'NO ALTA PURA',
                             celular: '',
                             urlDigital: '',
                             fechaIngreso: item.fechaIngreso || '',
