@@ -166,7 +166,7 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h1 class="text-lg font-bold tracking-tight text-white">Dirección de Gestión Escolar ( Altas Puras sc )</h1>
-                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v9.2 Formato Oficial</span>
+                                    <span class="bg-slate-600 text-slate-300 text-xs px-2.5 py-0.5 rounded-full font-medium border border-slate-500">v9.3 Membrete Definitivo</span>
                                     <span v-if="isCloudConnected" class="bg-emerald-800/80 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-medium border border-emerald-600 flex items-center gap-1.5" title="Sincronización automática activada">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         Nube Sincronizada
@@ -754,31 +754,30 @@
                         <button @click="showExportModal = false" class="text-slate-300 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
                     </div>
                     <div class="p-6 space-y-4">
-                        <!-- GESTOR DE MEMBRETE OFICIAL ORIGINAL (PDF / PNG / JPG) -->
-                        <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3" :class="officialLetterheadImage ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'">
+                        <div class="p-3.5 rounded-xl border flex items-center justify-between gap-3 bg-emerald-50/70 border-emerald-200">
                             <div class="flex items-center gap-2.5">
-                                <i class="fa-solid fa-stamp text-base" :class="officialLetterheadImage ? 'text-emerald-600' : 'text-slate-500'"></i>
+                                <i class="fa-solid fa-stamp text-base text-emerald-600"></i>
                                 <div>
                                     <p class="text-xs font-bold text-slate-800">
-                                        {{ officialLetterheadImage ? 'Encabezado en Imagen Cargado (300 DPI)' : 'Encabezado Oficial Activo (Alineado a Ancho Completo)' }}
+                                        {{ customLetterheadOverride ? 'Encabezado Personalizado Activo' : 'Membrete Oficial Incrustado de Fábrica (HD)' }}
                                     </p>
                                     <p class="text-[10px] text-slate-500">
-                                        {{ officialLetterheadImage ? 'Se incrustará la imagen exacta cargada a ancho completo.' : 'Opcional: sube una imagen PNG/JPG del encabezado si deseas reemplazar el gráfico vectorial.' }}
+                                        Escudo de Corrientes, Ministerio de Educación y Dirección de Gestión Escolar incluidos en el código HTML.
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <label class="cursor-pointer px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold text-[10px] shadow-sm transition inline-flex items-center gap-1">
-                                    <i class="fa-solid fa-upload"></i> {{ officialLetterheadImage ? 'Cambiar' : 'Cargar Img/PDF' }}
+                                <label class="cursor-pointer px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold text-[10px] shadow-sm transition inline-flex items-center gap-1" title="Opcional: reemplazar imagen del membrete">
+                                    <i class="fa-solid fa-upload"></i> Cambiar
                                     <input type="file" accept=".pdf,image/*" @change="handleLetterheadUpload" class="hidden">
                                 </label>
-                                <button v-if="officialLetterheadImage" @click="clearCustomLetterhead" title="Quitar imagen personalizada" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-200 text-[10px]">
-                                    <i class="fa-solid fa-trash"></i>
+                                <button v-if="customLetterheadOverride" @click="clearCustomLetterhead" title="Volver al membrete de fábrica" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg border border-rose-200 text-[10px]">
+                                    <i class="fa-solid fa-rotate-left"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <p class="text-xs text-slate-600 font-medium">Seleccione el estado de proceso para generar el informe oficial con formato idéntico a PARTE 2-26 (ordenado alfabéticamente):</p>
+                        <p class="text-xs text-slate-600 font-medium">Seleccione el estado de proceso para generar el informe oficial con membrete incrustado (ordenado alfabéticamente):</p>
                         <div class="space-y-3">
                             <div @click="exportPDF('TODOS')" class="p-4 rounded-xl border border-slate-200 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100/50 transition cursor-pointer flex items-center justify-between shadow-sm">
                                 <div>
@@ -1054,6 +1053,190 @@
     <script>
         const { createApp, ref, computed, onMounted, nextTick } = Vue;
 
+        // GENERADOR NATIVO DE MEMBRETE OFICIAL HD (INCRUSTADO DIRECTAMENTE EN EL HTML)
+        const generateEmbeddedOfficialHeaderDataUrl = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2400;
+            canvas.height = 330;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // --- 1. ESCUDO OFICIAL DE CORRIENTES (IZQUIERDA) ---
+            const cx = 310;
+            const cy = 165;
+
+            // Sol naciente dorado detrás de la parte superior
+            ctx.save();
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 2.5;
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.PI + (i / 19) * Math.PI;
+                const rInner = 48;
+                const rOuter = i % 2 === 0 ? 78 : 66;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(angle) * rInner, cy - 52 + Math.sin(angle) * rInner);
+                ctx.lineTo(cx + Math.cos(angle) * rOuter, cy - 52 + Math.sin(angle) * rOuter);
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(cx, cy - 52, 46, Math.PI, 0);
+            ctx.fill();
+            ctx.restore();
+
+            // Óvalo interior del escudo (Cielo celeste + Agua/Playa inferior)
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 48, 72, 0, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(cx - 55, cy - 78, 110, 82);
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(cx - 55, cy + 4);
+            ctx.quadraticCurveTo(cx, cy - 10, cx + 55, cy + 4);
+            ctx.lineTo(cx + 55, cy + 32);
+            ctx.lineTo(cx - 55, cy + 32);
+            ctx.fill();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(cx - 55, cy + 26, 110, 52);
+
+            // Cruz de los Milagros en la punta de tierra
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(cx - 2.5, cy + 16, 5, 22);
+            ctx.fillRect(cx - 8, cy + 21, 16, 4.5);
+
+            // Pica y Gorro Frigio
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(cx - 2.5, cy - 36, 5, 44);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - 40, 14, 10, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brazos y manos entrelazadas
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.ellipse(cx - 18, cy + 4, 24, 7, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(cx + 18, cy + 4, 24, 7, -0.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Borde del óvalo del escudo
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 48, 72, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Ramos de laureles izquierdo y derecho
+            ctx.strokeStyle = '#65a30d';
+            ctx.fillStyle = '#84cc16';
+            ctx.lineWidth = 3.5;
+            [-1, 1].forEach(side => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 62, side === -1 ? Math.PI * 0.58 : -Math.PI * 0.42, side === -1 ? Math.PI * 1.42 : Math.PI * 0.42);
+                ctx.stroke();
+                for (let step = 0; step < 8; step++) {
+                    const t = -0.35 + (step / 7) * 0.7;
+                    const ang = side === -1 ? Math.PI + t : t;
+                    const lx = cx + Math.cos(ang) * 62;
+                    const ly = cy + Math.sin(ang) * 62;
+                    ctx.beginPath();
+                    ctx.ellipse(lx + side * 4, ly, 8, 4, ang + side * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Cinta celeste y blanca inferior
+            ctx.fillStyle = '#7dd3fc';
+            ctx.beginPath();
+            ctx.moveTo(cx - 26, cy + 72);
+            ctx.lineTo(cx, cy + 62);
+            ctx.lineTo(cx + 26, cy + 72);
+            ctx.lineTo(cx + 20, cy + 88);
+            ctx.lineTo(cx, cy + 78);
+            ctx.lineTo(cx - 20, cy + 88);
+            ctx.closePath();
+            ctx.fill();
+
+            // --- 2. TEXTO INSTITUCIONAL IZQUIERDO ---
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#57534e';
+            ctx.font = '500 32px Inter, Arial, sans-serif';
+            ctx.fillText('Ministerio de', 405, 134);
+            ctx.fillText('Educación', 405, 172);
+
+            ctx.fillStyle = '#44403c';
+            ctx.font = '800 38px Inter, Arial, sans-serif';
+            ctx.fillText('CORRIENTES', 405, 218);
+
+            // --- 3. TEXTO CENTRAL (Dirección de Gestión Escolar) ---
+            ctx.fillStyle = '#78716c';
+            ctx.font = '500 30px Inter, Arial, sans-serif';
+            ctx.fillText('Dirección de', 1105, 152);
+
+            ctx.fillStyle = '#57534e';
+            ctx.font = '700 31px Inter, Arial, sans-serif';
+            ctx.fillText('Gestión Escolar', 1105, 190);
+
+            // --- 4. MOSAICO DE 3 BLOQUES GEOMÉTRICOS (DERECHA) ---
+            const bx = 1790;
+            const by = 92;
+            const bw = 136;
+            const bh = 136;
+
+            // Bloque 1: Coral
+            ctx.fillStyle = '#ef8f7a';
+            ctx.fillRect(bx, by, bw, bh);
+
+            // Bloque 2: Amarillo con hélice/mosaico suave
+            ctx.fillStyle = '#f8dc75';
+            ctx.fillRect(bx + bw, by, bw, bh);
+            ctx.fillStyle = '#fce89c';
+            ctx.beginPath();
+            ctx.arc(bx + bw + bw * 0.5, by + bh * 0.5, 42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8dc75';
+            ctx.beginPath();
+            ctx.moveTo(bx + bw, by);
+            ctx.lineTo(bx + bw + bw * 0.5, by + bh * 0.5);
+            ctx.lineTo(bx + bw, by + bh * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(bx + bw * 2, by + bh);
+            ctx.lineTo(bx + bw + bw * 0.5, by + bh * 0.5);
+            ctx.lineTo(bx + bw * 2, by + bh * 0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bloque 3: Celeste con estrella de 4 puntas suave
+            ctx.fillStyle = '#b8cce4';
+            ctx.fillRect(bx + bw * 2, by, bw, bh);
+            ctx.fillStyle = '#d4e2f2';
+            const sx = bx + bw * 2.5;
+            const sy = by + bh * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - 56);
+            ctx.quadraticCurveTo(sx + 12, sy - 12, sx + 56, sy);
+            ctx.quadraticCurveTo(sx + 12, sy + 12, sx, sy + 56);
+            ctx.quadraticCurveTo(sx - 12, sy + 12, sx - 56, sy);
+            ctx.quadraticCurveTo(sx - 12, sy - 12, sx, sy - 56);
+            ctx.closePath();
+            ctx.fill();
+
+            return canvas.toDataURL('image/png', 1.0);
+        };
+
         createApp({
             setup() {
                 const seedRecords = [
@@ -1066,8 +1249,10 @@
                 const isCloudConnected = ref(false);
                 const currentShareUrl = ref(window.location.href);
 
-                // MEMBRETE OFICIAL (Base64 almacenado localmente si el usuario carga el PDF/PNG original)
-                const officialLetterheadImage = ref(localStorage.getItem('altas_puras_membrete_img') || '');
+                // MEMBRETE OFICIAL INCRUSTADO DE FÁBRICA EN EL CÓDIGO HTML
+                const DEFAULT_OFFICIAL_HEADER = generateEmbeddedOfficialHeaderDataUrl();
+                const customLetterheadOverride = ref(localStorage.getItem('altas_puras_membrete_img') || '');
+                const officialLetterheadImage = computed(() => customLetterheadOverride.value || DEFAULT_OFFICIAL_HEADER);
 
                 const currentView = ref('ACTIVOS'); 
 
@@ -1252,12 +1437,12 @@
                     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                 }
 
-                // CONVERSOR DE MEMBRETE OFICIAL (PDF O IMAGEN) A PNG DE ALTA RESOLUCIÓN
+                // CONVERSOR DE MEMBRETE PERSONALIZADO OPCIONAL (PDF O IMAGEN)
                 const handleLetterheadUpload = async (e) => {
                     const file = e.target.files[0];
                     if (!file) return;
                     try {
-                        showToast("Procesando membrete oficial en alta resolución...", "info");
+                        showToast("Procesando encabezado en alta resolución...", "info");
                         let dataUrl = '';
                         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
                             if (!window.pdfjsLib) throw new Error("PDF.js no disponible");
@@ -1288,19 +1473,19 @@
                                 reader.readAsDataURL(file);
                             });
                         }
-                        officialLetterheadImage.value = dataUrl;
+                        customLetterheadOverride.value = dataUrl;
                         localStorage.setItem('altas_puras_membrete_img', dataUrl);
-                        showToast("Encabezado guardado y activado para todos los reportes PDF", "success");
+                        showToast("Encabezado actualizado para todos los reportes PDF", "success");
                     } catch (err) {
-                        showToast("No se pudo procesar el archivo. Se mantendrá el diseño oficial.", "warning");
+                        showToast("No se pudo procesar el archivo. Se mantiene el membrete oficial integrado.", "warning");
                     }
                     e.target.value = '';
                 };
 
                 const clearCustomLetterhead = () => {
-                    officialLetterheadImage.value = '';
+                    customLetterheadOverride.value = '';
                     localStorage.removeItem('altas_puras_membrete_img');
-                    showToast("Se restableció el encabezado oficial integrado", "info");
+                    showToast("Se restableció el membrete oficial incrustado de fábrica", "info");
                 };
 
                 const loadFromLocalStorage = () => {
@@ -1849,7 +2034,7 @@
                         nombre: r.nombre || '---',
                         dni: r.dni || '---',
                         fd: r.fd || 'S/D',
-                        legajo: r.legajo || 'S/D',
+                        legajo: r.legajo || 'NO ALTA PURA',
                         celular: r.celular || '',
                         urlDigital: r.urlDigital || '',
                         fechaIngreso: r.fechaIngreso || '',
@@ -1873,101 +2058,19 @@
                     saveReportes();
                 };
 
-                // ENCABEZADO OFICIAL DE ANCHO COMPLETO (IDÉNTICO A PARTE 2-26.pdf / image_8357c4.png)
+                // ENCABEZADO OFICIAL INCRUSTADO EN EL CÓDIGO HTML (ANCHO COMPLETO 802 PT)
                 const buildOfficialLetterhead = () => {
-                    if (officialLetterheadImage.value) {
-                        return [
-                            {
-                                image: officialLetterheadImage.value,
-                                width: 802,
-                                alignment: 'center',
-                                margin: [0, 0, 0, 8]
-                            }
-                        ];
-                    }
-
                     return [
                         {
-                            table: {
-                                widths: [230, '*', 210],
-                                body: [
-                                    [
-                                        {
-                                            columns: [
-                                                {
-                                                    width: 36,
-                                                    canvas: [
-                                                        { type: 'ellipse', x: 16, y: 20, r1: 12, r2: 18, lineWidth: 2, lineColor: '#3b82f6', color: '#f8fafc' },
-                                                        { type: 'rect', x: 7, y: 12, w: 18, h: 6, color: '#2563eb' },
-                                                        { type: 'rect', x: 7, y: 18, w: 18, h: 6, color: '#ffffff' },
-                                                        { type: 'rect', x: 7, y: 24, w: 18, h: 6, color: '#2563eb' },
-                                                        { type: 'rect', x: 14, y: 6, w: 4, h: 24, color: '#92400e' },
-                                                        { type: 'ellipse', x: 16, y: 7, r1: 6, r2: 4, color: '#dc2626' },
-                                                        { type: 'line', x1: 4, y1: 34, x2: 28, y2: 22, lineWidth: 2, lineColor: '#16a34a' },
-                                                        { type: 'line', x1: 28, y1: 34, x2: 4, y2: 22, lineWidth: 2, lineColor: '#16a34a' }
-                                                    ],
-                                                    margin: [0, 0, 6, 0]
-                                                },
-                                                {
-                                                    width: '*',
-                                                    stack: [
-                                                        { text: 'Ministerio de', fontSize: 10.5, color: '#334155', lineHeight: 1.05 },
-                                                        { text: 'Educación', fontSize: 12.5, color: '#1e293b', bold: true, lineHeight: 1.05 },
-                                                        { text: 'CORRIENTES', fontSize: 10.5, color: '#0f172a', bold: true, margin: [0, 1, 0, 0] }
-                                                    ]
-                                                }
-                                            ],
-                                            margin: [0, 4, 0, 0]
-                                        },
-                                        {
-                                            stack: [
-                                                { text: 'Dirección de', fontSize: 11.5, color: '#64748b', lineHeight: 1.1 },
-                                                { text: 'Gestión Escolar', fontSize: 12, color: '#475569', bold: true, lineHeight: 1.1 }
-                                            ],
-                                            alignment: 'left',
-                                            margin: [20, 8, 0, 0]
-                                        },
-                                        {
-                                            columns: [
-                                                {
-                                                    width: 68,
-                                                    height: 44,
-                                                    canvas: [
-                                                        { type: 'rect', x: 0, y: 0, w: 68, h: 44, color: '#ef8f7a' },
-                                                        { type: 'circle', x: 56, y: 12, r: 6, color: '#f6a796' }
-                                                    ]
-                                                },
-                                                {
-                                                    width: 68,
-                                                    height: 44,
-                                                    canvas: [
-                                                        { type: 'rect', x: 0, y: 0, w: 68, h: 44, color: '#f8dc75' },
-                                                        { type: 'ellipse', x: 24, y: 14, r1: 12, r2: 6, color: '#fce89c' },
-                                                        { type: 'ellipse', x: 44, y: 30, r1: 12, r2: 6, color: '#fce89c' }
-                                                    ]
-                                                },
-                                                {
-                                                    width: 68,
-                                                    height: 44,
-                                                    canvas: [
-                                                        { type: 'rect', x: 0, y: 0, w: 68, h: 44, color: '#b8cce4' },
-                                                        { type: 'polygon', points: [{ x: 34, y: 8 }, { x: 40, y: 16 }, { x: 48, y: 22 }, { x: 40, y: 28 }, { x: 34, y: 36 }, { x: 28, y: 28 }, { x: 20, y: 22 }, { x: 28, y: 16 }], color: '#dbe7f5' }
-                                                    ]
-                                                }
-                                            ],
-                                            columnGap: 2,
-                                            alignment: 'right'
-                                        }
-                                    ]
-                                ]
-                            },
-                            layout: 'noBorders',
-                            margin: [0, 0, 0, 8]
+                            image: officialLetterheadImage.value,
+                            width: 802,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 6]
                         }
                     ];
                 };
 
-                // GENERACIÓN DE PDF CON DISEÑO IDÉNTICO A PARTE 2-26.pdf
+                // GENERACIÓN DE PDF CON MEMBRETE INCRUSTADO DE FÁBRICA Y DISEÑO OFICIAL
                 const generatePDFDocument = (itemsToExport, reportTitle, filePrefix, useArchiveWatermark = false, saveHistory = true) => {
                     const sortedItems = [...itemsToExport].sort((a, b) =>
                         (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' })
@@ -2007,10 +2110,10 @@
                     const docDefinition = {
                         pageOrientation: 'landscape',
                         pageSize: 'A4',
-                        pageMargins: [20, 74, 20, 42],
+                        pageMargins: [20, 128, 20, 42],
                         header: function () {
                             return {
-                                margin: [20, 14, 20, 0],
+                                margin: [20, 10, 20, 0],
                                 stack: buildOfficialLetterhead()
                             };
                         },
@@ -2433,7 +2536,7 @@
 
                 return {
                     records, isCloudConnected, currentShareUrl, toasts, removeToast,
-                    officialLetterheadImage, handleLetterheadUpload, clearCustomLetterhead,
+                    customLetterheadOverride, officialLetterheadImage, handleLetterheadUpload, clearCustomLetterhead,
                     availableDocOptions, searchQuery, filterAño, filterMes, filterSisper,
                     filterDigitalizado, filterDocFaltante, filterSLA, showOnlyCritical,
                     
